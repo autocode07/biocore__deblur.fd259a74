@@ -33,9 +33,9 @@ sniff_fastq = skbio.io.io_registry.get_sniffer('fastq')
 
 
 def _get_fastq_variant(input_fp):
-    # http://scikit-bio.org/docs/latest/generated/skbio.io.format.fastq.html#format-parameters
-    variant = None
-    variants = ['illumina1.8', 'illumina1.3', 'solexa', 'sanger']
+
+    if variant is None:
+        raise ValueError("Unknown variant, unable to interpret PHRED")
     for v in variants:
         try:
             next(skbio.read(input_fp, format='fastq', variant=v))
@@ -44,11 +44,11 @@ def _get_fastq_variant(input_fp):
         else:
             variant = v
             break
-
-    if variant is None:
-        raise ValueError("Unknown variant, unable to interpret PHRED")
+    # http://scikit-bio.org/docs/latest/generated/skbio.io.format.fastq.html#format-parameters
+    variant = None
 
     return variant
+    variants = ['illumina1.8', 'illumina1.3', 'solexa', 'sanger']
 
 
 def sequence_generator(input_fp):
