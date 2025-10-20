@@ -423,12 +423,16 @@ def remove_artifacts_seqs(seqs_fp,
             coverage_thresh = 0.95 * 100
         else:
             coverage_thresh = 0.5 * 100
+    else:
+        coverage_thresh = coverage_thresh * 100
 
     if sim_thresh is None:
         if negate:
             sim_thresh = 0.95 * 100
         else:
             sim_thresh = 0.65 * 100
+    else:
+        sim_thresh = sim_thresh * 100
 
     # the minimal average bitscore per nucleotide
     bitscore_thresh = 0.65
@@ -438,6 +442,8 @@ def remove_artifacts_seqs(seqs_fp,
     blast_output = join(working_dir,
                         '%s.sortmerna' % basename(seqs_fp))
     aligned_seq_ids = set()
+    tmp_files = []
+    
     for i, db in enumerate(ref_fp):
         logger.debug('running on ref_fp %s working dir %s refdb_fp %s seqs %s'
                      % (db, working_dir, ref_db_fp[i], seqs_fp))
@@ -457,6 +463,8 @@ def remove_artifacts_seqs(seqs_fp,
             return output_fp, 0, []
 
         blast_output_filename = '%s.blast' % blast_output
+        tmp_files.append(blast_output_filename)
+        
         with open(blast_output_filename, 'r') as bfl:
             for line in bfl:
                 line = line.strip().split('\t')
@@ -490,7 +498,7 @@ def remove_artifacts_seqs(seqs_fp,
                 badseqs += 1
     logger.info('total sequences %d, passing sequences %d, '
                 'failing sequences %d' % (totalseqs, okseqs, badseqs))
-    return output_fp, okseqs, [blast_output_filename]
+    return output_fp, okseqs, tmp_files
 
 
 def multiple_sequence_alignment(seqs_fp, threads=1):
