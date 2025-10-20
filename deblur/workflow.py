@@ -76,28 +76,46 @@ def sequence_generator(input_fp):
         The ID and sequence.
 
     """
-    logger = logging.getLogger(__name__)
-    kw = {}
-    if sniff_fasta(input_fp)[0]:
-        format = 'fasta'
-    elif sniff_fastq(input_fp)[0]:
-        format = 'fastq'
-
-        kw['variant'] = _get_fastq_variant(input_fp)
-    else:
-        # usually happens when the fasta file is empty
-        # so need to return no sequences (and warn)
-        msg = "input file %s does not appear to be FASTA or FASTQ" % input_fp
-        logger.warn(msg)
-        warnings.warn(msg, UserWarning)
-        return
-
-    # some of the test code is using file paths, some is using StringIO.
-    if isinstance(input_fp, io.TextIOBase):
-        input_fp.seek(0)
-
-    for record in skbio.read(input_fp, format=format, **kw):
-        yield (record.metadata['id'], str(record))
+    with open(input_fp, 'r') as f:
+        first_line = f.readline().strip()
+        f.seek(0)  # Reset to beginning of file
+        
+        if first_line.startswith('>'):
+            # FASTA format
+            current_id = None
+            current_seq = []
+            
+            for line in f:
+                line = line.strip()
+                if line.startswith('>'):
+                    # If we have a previous sequence, yield it
+                    if current_id is not None:
+                        yield (current_id, ''.join(current_seq))
+                    # Start new sequence
+                    current_id = line[1:]  # Remove '>' character
+                    current_seq = []
+                elif line:  # Non-empty line
+                    current_seq.append(line)
+            
+            # Yield the last sequence
+            if current_id is not None:
+                yield (current_id, ''.join(current_seq))
+                
+        elif first_line.startswith('@'):
+            # FASTQ format
+            lines = f.readlines()
+            i = 0
+            while i < len(lines):
+                if lines[i].strip().startswith('@'):
+                    seq_id = lines[i].strip()[1:]  # Remove '@' character
+                    sequence = lines[i + 1].strip() if i + 1 < len(lines) else ''
+                    yield (seq_id, sequence)
+                    i += 4  # Skip to next record (4 lines per FASTQ record)
+                else:
+                    i += 1
+        else:
+            # Cannot determine format
+            raise Warning("Format of the input file cannot be determined.")
 
 
 def trim_seqs(input_seqs, trim_len, left_trim_len):
