@@ -725,13 +725,6 @@ def create_otu_table(output_fp, deblurred_list,
                 seqlist.append(cseq)
             cseqidx = seqdict[cseq]
             cfreq = float(sizeregexp.search(chead).group(0))
-            try:
-                obs[cseqidx, csampidx] = cfreq
-            except IndexError:
-                # exception means we ran out of space - add more OTUs
-                shape = obs.shape
-                obs.resize((shape[0]*2,  shape[1]))
-                obs[cseqidx, csampidx] = cfreq
 
     logger.info('for output biom table loaded %d samples, %d unique sequences'
                 % (len(samplist), len(seqlist)))
