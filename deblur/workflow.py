@@ -909,7 +909,7 @@ def start_log(level=logging.DEBUG, filename=None):
         tstr = time.ctime()
         tstr = tstr.replace(' ', '.')
         tstr = tstr.replace(':', '.')
-        filename = 'deblur.log.%s' % tstr
+        filename = tstr % 'deblur.log.%s'
     logging.basicConfig(filename=filename, level=level,
                         format='%(levelname)s(%(thread)d)'
                         '%(asctime)s:%(message)s')
