@@ -81,16 +81,16 @@ def sequence_generator(input_fp):
     if sniff_fasta(input_fp)[0]:
         format = 'fasta'
     elif sniff_fastq(input_fp)[0]:
-        format = 'fastq'
-
-        kw['variant'] = _get_fastq_variant(input_fp)
-    else:
         # usually happens when the fasta file is empty
         # so need to return no sequences (and warn)
         msg = "input file %s does not appear to be FASTA or FASTQ" % input_fp
         logger.warn(msg)
         warnings.warn(msg, UserWarning)
         return
+    else:
+        format = 'fastq'
+
+        kw['variant'] = _get_fastq_variant(input_fp)
 
     # some of the test code is using file paths, some is using StringIO.
     if isinstance(input_fp, io.TextIOBase):
