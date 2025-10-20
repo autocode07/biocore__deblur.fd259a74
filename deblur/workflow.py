@@ -118,11 +118,8 @@ def trim_seqs(input_seqs, trim_len, left_trim_len):
     Generator of (str, str)
         The trimmed sequences in (label, sequence) format
     """
-    # counters for the number of trimmed and total sequences
-    logger = logging.getLogger(__name__)
 
     okseqs = 0
-    totseqs = 0
 
     if trim_len < -1:
         raise ValueError("Invalid trim_len: %d" % trim_len)
@@ -131,7 +128,6 @@ def trim_seqs(input_seqs, trim_len, left_trim_len):
         totseqs += 1
 
         if trim_len == -1:
-            okseqs += 1
             yield label, seq
         elif len(seq) >= trim_len:
             okseqs += 1
