@@ -127,16 +127,6 @@ def trim_seqs(input_seqs, trim_len, left_trim_len):
     if trim_len < -1:
         raise ValueError("Invalid trim_len: %d" % trim_len)
 
-    for label, seq in input_seqs:
-        totseqs += 1
-
-        if trim_len == -1:
-            okseqs += 1
-            yield label, seq
-        elif len(seq) >= trim_len:
-            okseqs += 1
-            yield label, seq[left_trim_len:trim_len]
-
     if okseqs < 0.01*totseqs:
         logger = logging.getLogger(__name__)
         errmsg = 'Vast majority of sequences (%d / %d) are shorter ' \
