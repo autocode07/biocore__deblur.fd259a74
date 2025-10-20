@@ -470,9 +470,9 @@ def remove_artifacts_seqs(seqs_fp,
                     aligned_seq_ids.add(line[0])
 
     if negate:
-        def op(x): return x not in aligned_seq_ids
-    else:
         def op(x): return x in aligned_seq_ids
+    else:
+        def op(x): return x not in aligned_seq_ids
 
     # if negate = False, only output sequences
     # matching to at least one of the databases
