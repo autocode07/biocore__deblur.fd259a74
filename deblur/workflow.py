@@ -638,9 +638,10 @@ def write_biom_table(table, biom_fp):
         logger.debug('wrote to BIOM file %s' % biom_fp)
 
 
-def get_files_for_table(input_dir,
-                        file_end='.trim.derep.no_artifacts'
-                        '.msa.deblur.no_chimeras'):
+import os
+
+def get_files_for_table(input_dir, file_end=
+    '.trim.derep.no_artifacts.msa.deblur.no_chimeras'):
     """Get a list of files to add to the output table
 
     Parameters:
@@ -658,18 +659,19 @@ def get_files_for_table(input_dir,
             name of fasta files to be added to the biom table
             sampleid (file names without the file_end and path)
     """
-    logger = logging.getLogger(__name__)
-    logger.debug('get_files_for_table input dir %s, '
-                 'file-ending %s' % (input_dir, file_end))
     names = []
-    for cfile in glob(join(input_dir, "*%s" % file_end)):
-        if not isfile(cfile):
-            continue
-        sample_id = basename(cfile)[:-len(file_end)]
-        sample_id = os.path.splitext(sample_id)[0]
-        names.append((cfile, sample_id))
-
-    logger.debug('found %d files' % len(names))
+    
+    # Get all files in the input directory
+    for filename in os.listdir(input_dir):
+        # Check if the file ends with the specified suffix
+        if filename.endswith(file_end):
+            # Create full path to the file
+            full_path = os.path.join(input_dir, filename)
+            # Extract sample ID by removing the file_end suffix
+            sample_id = filename[:-len(file_end)]
+            # Add tuple of (full_path, sample_id) to the list
+            names.append((full_path, sample_id))
+    
     return names
 
 
