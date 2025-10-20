@@ -508,25 +508,37 @@ def multiple_sequence_alignment(seqs_fp, threads=1):
     msa_fp : str
         name of output alignment file or None if error encountered
     """
-    logger = logging.getLogger(__name__)
-    logger.info('multiple_sequence_alignment seqs file %s' % seqs_fp)
-
-    # for mafft we use -1 to denote all threads and not 0
-    if threads == 0:
-        threads = -1
-
-    if stat(seqs_fp).st_size == 0:
-        logger.warning('msa failed. file %s has no reads' % seqs_fp)
+    import subprocess
+    import os
+    
+    try:
+        # Generate output filename
+        base_name = os.path.splitext(seqs_fp)[0]
+        msa_fp = base_name + "_aligned.fasta"
+        
+        # Build MAFFT command
+        cmd = ["mafft"]
+        
+        # Handle threads parameter
+        if threads == 0:
+            # Use all available threads
+            cmd.extend(["--thread", "-1"])
+        else:
+            cmd.extend(["--thread", str(threads)])
+        
+        # Add input file
+        cmd.append(seqs_fp)
+        
+        # Run MAFFT and redirect output to file
+        with open(msa_fp, 'w') as output_file:
+            result = subprocess.run(cmd, stdout=output_file, stderr=subprocess.PIPE, 
+                                  text=True, check=True)
+        
+        return msa_fp
+        
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        # Return None if any error occurs (MAFFT not found, command failed, etc.)
         return None
-    msa_fp = seqs_fp + '.msa'
-    params = ['mafft', '--quiet', '--preservecase', '--parttree', '--auto',
-              '--thread', str(threads), seqs_fp]
-    sout, serr, res = _system_call(params, stdoutfilename=msa_fp)
-    if not res == 0:
-        logger.info('msa failed for file %s (maybe only 1 read?)' % seqs_fp)
-        logger.debug('stderr : %s' % serr)
-        return None
-    return msa_fp
 
 
 def remove_chimeras_denovo_from_seqs(seqs_fp, working_dir, threads=1):
