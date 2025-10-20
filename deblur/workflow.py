@@ -176,11 +176,6 @@ def dereplicate_seqs(seqs_fp,
     logger.info('dereplicate seqs file %s' % seqs_fp)
 
     log_name = "%s.log" % output_fp
-
-    params = ['vsearch', '--derep_fulllength', seqs_fp,
-              '--output', output_fp, '--sizeout',
-              '--fasta_width', '0', '--minuniquesize', str(min_size),
-              '--quiet', '--threads', str(threads)]
     if use_log:
         params.extend(['--log', log_name])
     sout, serr, res = _system_call(params)
